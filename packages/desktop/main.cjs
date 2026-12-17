@@ -3,7 +3,9 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const DIST_DIR = path.join(__dirname, "dist");
+const DIST_DIR = app.isPackaged
+  ? path.join(process.resourcesPath, "dist")
+  : path.join(__dirname, "dist");
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
@@ -37,6 +39,12 @@ function startStaticServer() {
 
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         filePath = path.join(DIST_DIR, "index.html");
+      }
+
+      if (!fs.existsSync(filePath)) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+        res.end("STOAT-X bundle not found at " + DIST_DIR);
+        return;
       }
 
       const ext = path.extname(filePath).toLowerCase();

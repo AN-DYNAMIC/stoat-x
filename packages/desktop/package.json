@@ -19,8 +19,13 @@
     },
     "files": [
       "main.cjs",
-      "icon.png",
-      "dist/**/*"
+      "icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "dist",
+        "to": "dist"
+      }
     ],
     "win": {
       "icon": "icon.png",

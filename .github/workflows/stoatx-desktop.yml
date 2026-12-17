@@ -41,9 +41,13 @@ jobs:
 
       - name: Install desktop builder & package Windows EXE
         working-directory: packages/desktop
+        shell: pwsh
         run: |
           npm install --no-audit --no-fund
           npx electron-builder --win --x64
+          if (!(Test-Path release/win-unpacked/resources/dist/index.html)) {
+            throw "resources/dist/index.html missing from packaged desktop app!"
+          }
 
       - name: Upload STOAT-X Windows Desktop EXE
         uses: actions/upload-artifact@v4
