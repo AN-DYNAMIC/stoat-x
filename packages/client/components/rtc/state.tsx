@@ -586,7 +586,10 @@ export class Voice {
       contentHint: "motion",
       encoding: ScreenSharePresets.h1080fps30.encoding,
     };
-    const fpsOverride = Number(localStorage.getItem("hina_screen_fps")) || 0;
+    const fpsOverride =
+      typeof localStorage !== "undefined"
+        ? Number(localStorage.getItem("hina_screen_fps")) || 0
+        : 0;
     const fps = (def: number) => (fpsOverride > 0 ? fpsOverride : def);
 
     qualities.ultra = {
@@ -636,12 +639,12 @@ export class Voice {
       }
     }
 
-    const limit = this.limits().video_resolution;
+    const limit = this.limits()?.video_resolution;
     const originalResolution = { ...ScreenSharePresets.original.resolution };
     originalResolution.frameRate = 15;
     originalResolution.aspectRatio = 0;
-    originalResolution.width = limit[0] || 0;
-    originalResolution.height = limit[1] || 0;
+    originalResolution.width = limit?.[0] || 0;
+    originalResolution.height = limit?.[1] || 0;
     if (originalResolution.height !== 0 && originalResolution.width !== 0) {
       originalResolution.aspectRatio =
         originalResolution.width / originalResolution.height;
@@ -661,7 +664,10 @@ export class Voice {
   async #confirmQualityIfWeak(
     qualityKey: ScreenShareQualityName,
   ): Promise<"keep" | "ultra" | null> {
-    const fpsOverride = Number(localStorage.getItem("hina_screen_fps")) || 0;
+    const fpsOverride =
+      typeof localStorage !== "undefined"
+        ? Number(localStorage.getItem("hina_screen_fps")) || 0
+        : 0;
     const acceptKey = `hina_stream_warn_${qualityKey}_${fpsOverride}`;
     if (localStorage.getItem(acceptKey) === "1") return "keep";
 
@@ -786,7 +792,10 @@ export class Voice {
 
       try {
         let qualityKey = this.#settings.screenShareQuality || "low";
-        const fpsOverride = Number(localStorage.getItem("hina_screen_fps")) || 0;
+        const fpsOverride =
+      typeof localStorage !== "undefined"
+        ? Number(localStorage.getItem("hina_screen_fps")) || 0
+        : 0;
         if (
           qualityKey === "qhd" ||
           qualityKey === "uhd" ||
