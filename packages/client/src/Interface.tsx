@@ -23,7 +23,6 @@ import {
   paramsFromPathname,
   useBeforeLeave,
   useLocation,
-  useNavigate,
 } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
@@ -124,10 +123,13 @@ const Interface = (props: { children: JSX.Element }) => {
     state.setAppDrawer((sDrawer = undefined));
   });
 
-  const navigate = useNavigate();
   createEffect(() => {
     if (!isLoggedIn()) {
-      queueMicrotask(() => navigate("/login", { replace: true }));
+      const base = (import.meta.env.BASE_URL ?? "/").replace(/\/+$/, "");
+      const loginPath = `${base}/login`;
+      if (window.location.pathname !== loginPath) {
+        window.location.replace(loginPath);
+      }
     }
   });
 
