@@ -26,7 +26,7 @@ export function VoiceCallCardPiP() {
   const voice = useVoice();
   const audTracks = useTracks(
     [{ source: Track.Source.Microphone, withPlaceholder: true }],
-    { onlySubscribed: false },
+    { room: voice.room, onlySubscribed: false },
   );
 
   const hasFocusVideo = () => {

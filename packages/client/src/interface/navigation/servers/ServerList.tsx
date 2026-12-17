@@ -21,7 +21,7 @@ import { useDevice } from "@revolt/common";
 import { useInstance } from "@revolt/instance";
 import { KeybindAction, createKeybind } from "@revolt/keybinds";
 import { useModals } from "@revolt/modal";
-import { useNavigate } from "@revolt/routing";
+import { A, useNavigate } from "@revolt/routing";
 import { useVoice } from "@revolt/rtc";
 import { ResolvedEntry, useState } from "@revolt/state";
 import {
@@ -359,12 +359,12 @@ export const ServerList = (props: Props) => {
             )}
           </For>
           <Show when={props.unreadConversations.length > 9}>
-            <a class={entryContainer()} href={`/`}>
+            <A class={entryContainer()} href={`/`}>
               <Avatar
                 size={42}
                 fallback={<>+{props.unreadConversations.length - 9}</>}
               />
-            </a>
+            </A>
           </Show>
         </Show>
         <LineDivider />
@@ -550,7 +550,7 @@ function ServerEntry(props: {
         <Show when={isInsertionBefore(props.drag, props.server.id)}>
           <div class={railInsertion} />
         </Show>
-        <a
+        <A
           draggable="false"
           tabindex="0"
           href={state.layout.getLastActiveServerPath(props.server.id)}
@@ -596,7 +596,7 @@ function ServerEntry(props: {
             fallback={props.server.name}
             interactive
           />
-        </a>
+        </A>
       </div>
     </Tooltip>
   );

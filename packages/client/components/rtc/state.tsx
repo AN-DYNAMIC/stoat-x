@@ -387,7 +387,10 @@ export class Voice {
         }
       }
     } catch (err) {
-      if (isCurrent()) throw err;
+      if (isCurrent()) {
+        this.#setState("DISCONNECTED");
+        throw err;
+      }
     } finally {
       // disconnect() may have been called while connecting
       if (!isCurrent()) void room.disconnect();

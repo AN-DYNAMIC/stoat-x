@@ -4,6 +4,7 @@ import { MdRipple } from "@material/web/ripple/ripple";
 import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
+import { A } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { SlideState } from "../navigation/SlideDrawer";
 import { Ripple } from "./Ripple";
@@ -152,8 +153,9 @@ export function MenuButton(
         </div>
       }
     >
-      <a
-        {...other}
+      <A
+        href={other.href!}
+        {...(other as Record<string, unknown>)}
         onClick={onClick}
         classList={{
           [base({
@@ -164,7 +166,7 @@ export function MenuButton(
         // @codegen directives props=other include=floating
       >
         {cont}
-      </a>
+      </A>
     </Show>
   );
 }

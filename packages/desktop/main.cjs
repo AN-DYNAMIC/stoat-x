@@ -69,6 +69,11 @@ function startStaticServer() {
 async function createWindow() {
   const url = await startStaticServer();
 
+  session.defaultSession.setPermissionCheckHandler((_wc, permission) => {
+    const allowed = ["media", "mediaKeySystem", "display-capture", "notifications", "clipboard-read", "clipboard-sanitized-write"];
+    return allowed.includes(permission);
+  });
+
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => {
     const allowed = ["media", "display-capture", "notifications", "clipboard-read", "clipboard-sanitized-write"];
     cb(allowed.includes(permission));

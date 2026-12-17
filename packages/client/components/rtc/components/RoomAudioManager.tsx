@@ -20,6 +20,7 @@ export function RoomAudioManager() {
       Track.Source.Unknown,
     ],
     {
+      room: voice.room,
       updateOnlyOn: [],
       onlySubscribed: false,
     },
