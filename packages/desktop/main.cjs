@@ -114,6 +114,8 @@ async function createWindow() {
   await mainWindow.loadURL(url);
 }
 
+app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
+
 app.whenReady().then(createWindow);
 
 app.on("window-all-closed", () => {

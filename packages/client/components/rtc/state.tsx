@@ -302,6 +302,7 @@ export class Voice {
 
     room.addListener("connected", () => {
       this.#setState("CONNECTED");
+      void room.startAudio?.()?.catch?.(() => {});
       // through the mic queue, so muting while the mic is still starting sticks
       this.syncMicrophone();
       for (const p of room.remoteParticipants.values()) {
@@ -529,9 +530,24 @@ export class Voice {
           try {
             await room.localParticipant.setMicrophoneEnabled(enabled);
           } catch (e) {
-            // couldn't turn it on (e.g. no permission), so show it muted and
-            // let the next click try again
-            if (enabled) this.#settings.micOn = false;
+            if (
+              enabled &&
+              e instanceof Error &&
+              (e.name === "OverconstrainedError" || e.name === "NotFoundError")
+            ) {
+              try {
+                await room.localParticipant.setMicrophoneEnabled(true, {
+                  echoCancellation: true,
+                  noiseSuppression: true,
+                  autoGainControl: true,
+                });
+                return;
+              } catch {
+                this.#settings.micOn = false;
+              }
+            } else if (enabled) {
+              this.#settings.micOn = false;
+            }
             throw e;
           }
         }

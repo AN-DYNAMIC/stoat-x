@@ -72,10 +72,17 @@ export class VoiceProcessor implements TrackProcessor<
   }
 
   async init(opts: AudioProcessorOptions): Promise<void> {
-    await RNNoiseNode.loadModule(
-      opts.audioContext,
-      CONFIGURATION.RNNOISE_WORKLET_CDN_URL,
-    );
+    if (opts.audioContext.state === "suspended") {
+      await opts.audioContext.resume().catch(() => {});
+    }
+    try {
+      await RNNoiseNode.loadModule(
+        opts.audioContext,
+        CONFIGURATION.RNNOISE_WORKLET_CDN_URL,
+      );
+    } catch (e) {
+      console.warn("[rtc] RNNoise worklet load failed, using direct audio:", e);
+    }
     return this.build(opts);
   }
 
@@ -99,35 +106,39 @@ export class VoiceProcessor implements TrackProcessor<
     }
 
     if (this.settings.noiseSupression === "enhanced") {
-      // Create a new highpass filter
-      this.highpassNode = context.createBiquadFilter();
-      this.highpassNode.type = "highpass";
-      this.highpassNode.frequency.value = 50;
-      this.highpassNode.Q.value = Math.SQRT1_2;
+      try {
+        // Create a new highpass filter
+        this.highpassNode = context.createBiquadFilter();
+        this.highpassNode.type = "highpass";
+        this.highpassNode.frequency.value = 50;
+        this.highpassNode.Q.value = Math.SQRT1_2;
 
-      this.noiseSuppressionNode = new RNNoiseNode(this.audioContext!);
-      this.highpassNode.connect(this.noiseSuppressionNode);
+        this.noiseSuppressionNode = new RNNoiseNode(this.audioContext!);
+        this.highpassNode.connect(this.noiseSuppressionNode);
 
-      // Create a new dynamics compressor
-      this.compressorNode = context.createDynamicsCompressor();
-      this.compressorNode.threshold.value = -3;
-      this.compressorNode.knee.value = 0;
-      this.compressorNode.ratio.value = 20;
-      this.compressorNode.attack.value = 0.003;
-      this.compressorNode.release.value = 0.05;
-      this.noiseSuppressionNode.connect(this.compressorNode);
+        // Create a new dynamics compressor
+        this.compressorNode = context.createDynamicsCompressor();
+        this.compressorNode.threshold.value = -3;
+        this.compressorNode.knee.value = 0;
+        this.compressorNode.ratio.value = 20;
+        this.compressorNode.attack.value = 0.003;
+        this.compressorNode.release.value = 0.05;
+        this.noiseSuppressionNode.connect(this.compressorNode);
 
-      // Connect the compressor to the output gain
-      this.compressorNode.connect(this.gainNode!);
-      // Lastly, connect the source to the highpass node to complete loop
-      this.sourceNode!.connect(this.highpassNode);
-    } else {
-      // Bypass noise suppression and remove all unused nodes
-      this.compressorNode = undefined;
-      this.noiseSuppressionNode = undefined;
-      this.highpassNode = undefined;
-      this.sourceNode!.connect(this.gainNode!);
+        // Connect the compressor to the output gain
+        this.compressorNode.connect(this.gainNode!);
+        // Lastly, connect the source to the highpass node to complete loop
+        this.sourceNode!.connect(this.highpassNode);
+        return;
+      } catch (e) {
+        console.warn("[rtc] RNNoise node init failed, bypassing:", e);
+      }
     }
+    // Bypass noise suppression and remove all unused nodes
+    this.compressorNode = undefined;
+    this.noiseSuppressionNode = undefined;
+    this.highpassNode = undefined;
+    this.sourceNode!.connect(this.gainNode!);
   }
 
   private async build(opts: AudioProcessorOptions): Promise<void> {
