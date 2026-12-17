@@ -34,8 +34,12 @@ jobs:
 
       - name: Build STOAT-X web bundle
         working-directory: packages/client
+        env:
+          BASE_PATH: /stoat-x/
+          PWA_SCOPE: /stoat-x/
         run: |
-          pnpm exec vite build --base=/stoat-x/
+          pnpm exec lingui compile --typescript
+          pnpm exec vite build
           cp dist/index.html dist/404.html
 
       - name: Upload Pages artifact

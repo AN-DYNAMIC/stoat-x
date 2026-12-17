@@ -207,7 +207,13 @@ if (!escapeSelfEmbed())
       <DeviceContext>
         <I18nProvider>
           <SnackbarProvider controller={snackbarCtrl}>
-            <Router>
+            <Router
+              base={
+                import.meta.env.BASE_URL === "/"
+                  ? undefined
+                  : import.meta.env.BASE_URL.replace(/\/+$/, "")
+              }
+            >
               <Route path="/i/:host" component={InstanceContext}>
                 {routes()}
               </Route>

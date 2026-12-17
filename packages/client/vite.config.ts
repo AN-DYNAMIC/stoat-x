@@ -60,9 +60,9 @@ export default defineConfig({
         type: "module",
       },
       manifest: {
-        name: "Stoat",
-        short_name: "Stoat",
-        description: "User-first open source chat platform.",
+        name: "STOAT-X",
+        short_name: "STOAT-X",
+        description: "STOAT-X — Custom Discord-parity chat, 12K streaming & voice platform.",
         categories: ["communication", "chat", "messaging"],
         start_url: base,
         scope: pwaScope,

@@ -34,7 +34,9 @@ jobs:
 
       - name: Build STOAT-X web bundle
         working-directory: packages/client
-        run: pnpm exec vite build
+        run: |
+          pnpm exec lingui compile --typescript
+          pnpm exec vite build
 
       - name: Sync Capacitor Android
         working-directory: packages/client
