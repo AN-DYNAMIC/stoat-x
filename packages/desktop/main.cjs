@@ -70,19 +70,20 @@ async function createWindow() {
   const url = await startStaticServer();
 
   session.defaultSession.setPermissionCheckHandler((_wc, permission) => {
-    const allowed = ["media", "mediaKeySystem", "display-capture", "notifications", "clipboard-read", "clipboard-sanitized-write"];
+    const allowed = ["media", "audioCapture", "videoCapture", "mediaKeySystem", "display-capture", "notifications", "clipboard-read", "clipboard-sanitized-write"];
     return allowed.includes(permission);
   });
 
   session.defaultSession.setPermissionRequestHandler((_wc, permission, cb) => {
-    const allowed = ["media", "display-capture", "notifications", "clipboard-read", "clipboard-sanitized-write"];
+    const allowed = ["media", "audioCapture", "videoCapture", "display-capture", "notifications", "clipboard-read", "clipboard-sanitized-write"];
     cb(allowed.includes(permission));
   });
 
   session.defaultSession.setDisplayMediaRequestHandler(async (_req, callback) => {
     try {
       const sources = await desktopCapturer.getSources({ types: ["screen", "window"] });
-      callback({ video: sources[0], audio: "loopback" });
+      const screen = sources.find((s) => s.id.startsWith("screen:")) || sources[0];
+      callback(screen ? { video: screen, audio: "loopback" } : {});
     } catch {
       callback({});
     }
