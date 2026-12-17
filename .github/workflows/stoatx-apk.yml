@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - uses: pnpm/action-setup@v4
 
@@ -25,6 +27,10 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
+
+      - name: Build livekit workspace dep
+        working-directory: packages/solid-livekit-components
+        run: pnpm run build || true
 
       - name: Build STOAT-X web bundle
         working-directory: packages/client
