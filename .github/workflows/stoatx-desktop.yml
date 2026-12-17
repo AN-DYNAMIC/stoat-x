@@ -1,0 +1,53 @@
+name: Build STOAT-X Desktop App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Build livekit workspace dep
+        working-directory: packages/solid-livekit-components
+        run: pnpm run build || true
+
+      - name: Build STOAT-X web bundle
+        working-directory: packages/client
+        run: |
+          pnpm exec lingui compile --typescript
+          pnpm exec vite build
+
+      - name: Copy web bundle into desktop package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path packages/desktop/dist | Out-Null
+          Copy-Item -Recurse -Force packages/client/dist/* packages/desktop/dist/
+
+      - name: Install desktop builder & package Windows EXE
+        working-directory: packages/desktop
+        run: |
+          npm install --no-audit --no-fund
+          npx electron-builder --win --x64
+
+      - name: Upload STOAT-X Windows Desktop EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: STOAT-X-Windows-Desktop
+          path: |
+            packages/desktop/release/*.exe

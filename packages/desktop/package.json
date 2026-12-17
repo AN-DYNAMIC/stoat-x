@@ -1,0 +1,49 @@
+{
+  "name": "stoat-x-desktop",
+  "version": "1.0.0",
+  "description": "STOAT-X Desktop Application",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.stoatx.desktop",
+    "productName": "STOAT-X",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "icon.png",
+      "dist/**/*"
+    ],
+    "win": {
+      "icon": "icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "STOAT-X"
+    },
+    "linux": {
+      "icon": "icon.png",
+      "target": ["AppImage"],
+      "category": "Network"
+    }
+  }
+}
