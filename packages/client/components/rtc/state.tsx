@@ -4,6 +4,7 @@ import {
   createContext,
   createEffect,
   createSignal,
+  ErrorBoundary,
   JSX,
   on,
   Setter,
@@ -387,6 +388,7 @@ export class Voice {
         }
       }
     } catch (err) {
+      console.error("[rtc] voice connect error:", (err as Error)?.stack ?? err);
       if (isCurrent()) {
         this.#setState("DISCONNECTED");
         throw err;
@@ -1103,8 +1105,12 @@ export function VoiceContext(props: { children: JSX.Element }) {
       <RoomContext.Provider value={voice.room}>
         <VoiceCallCardContext>{props.children}</VoiceCallCardContext>
         <InRoom>
-          <RoomAudioManager />
-          <VoiceKeybinds />
+          <ErrorBoundary fallback={(err) => { console.error("[rtc] RoomAudioManager error:", err?.stack ?? err); return null; }}>
+            <RoomAudioManager />
+          </ErrorBoundary>
+          <ErrorBoundary fallback={(err) => { console.error("[rtc] VoiceKeybinds error:", err?.stack ?? err); return null; }}>
+            <VoiceKeybinds />
+          </ErrorBoundary>
         </InRoom>
       </RoomContext.Provider>
     </voiceContext.Provider>

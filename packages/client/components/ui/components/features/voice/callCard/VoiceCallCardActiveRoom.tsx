@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/solid/macro";
 import { createResizeObserver } from "@solid-primitives/resize-observer";
-import { createEffect, createMemo, For, onMount, Show } from "solid-js";
+import { createEffect, createMemo, ErrorBoundary, For, onMount, Show } from "solid-js";
 import { TrackLoop } from "solid-livekit-components";
 import { styled } from "styled-system/jsx";
 
@@ -188,7 +188,8 @@ function Participants() {
         </SoloStageRow>
       </Show>
       <InRoom>
-        <FocusedParticipant />
+        <ErrorBoundary fallback={(err) => { console.error("[rtc] VoiceCallCardActiveRoom InRoom error:", err?.stack ?? err); return null; }}>
+          <FocusedParticipant />
         <Show when={voice.focusId()}>
           <ShowBarButtonHolder>
             <div style={{ "margin-bottom": "10px" }}>
@@ -235,6 +236,7 @@ function Participants() {
             )}
           </For>
         </Grid>
+        </ErrorBoundary>
       </InRoom>
     </Call>
   );

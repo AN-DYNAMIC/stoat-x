@@ -1,4 +1,4 @@
-import { For, Show, splitProps } from "solid-js";
+import { ErrorBoundary, For, Show, splitProps } from "solid-js";
 import {
   TrackLoop,
   useEnsureParticipant,
@@ -32,7 +32,9 @@ export function VoiceChannelPreview(props: { channel: Channel }) {
       channelId={props.channel.id}
       fallback={<VariantPreview channel={props.channel} />}
     >
-      <VariantLive />
+      <ErrorBoundary fallback={(err) => { console.error("[rtc] VariantLive error:", err?.stack ?? err); return <VariantPreview channel={props.channel} />; }}>
+        <VariantLive />
+      </ErrorBoundary>
     </InRoom>
   );
 }
