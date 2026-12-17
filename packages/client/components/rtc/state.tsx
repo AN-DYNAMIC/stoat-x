@@ -276,7 +276,10 @@ export class Voice {
       },
       publishDefaults: {
         videoEncoding: VideoPresets.h720.encoding,
-        screenShareEncoding: ScreenSharePresets.h720fps30.encoding,
+        screenShareEncoding:
+          this.getEnabledScreenShareQualities()[
+            this.#settings.screenShareQuality || "low"
+          ]?.encoding ?? ScreenSharePresets.h1080fps30.encoding,
       },
     });
 
@@ -816,11 +819,7 @@ export class Voice {
           },
           {
             screenShareEncoding: chosenQuality?.encoding,
-            simulcast: true,
-            screenShareSimulcastLayers: [
-              ScreenSharePresets.h720fps30,
-              ScreenSharePresets.h1080fps30,
-            ],
+            simulcast: false,
             degradationPreference: "maintain-resolution",
           },
         );

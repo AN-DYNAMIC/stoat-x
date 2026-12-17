@@ -1,4 +1,4 @@
-import { createSignal, Show } from "solid-js";
+import { createEffect, createSignal, Show } from "solid-js";
 import {
   TrackReference,
   useEnsureParticipant,
@@ -6,7 +6,7 @@ import {
   VideoTrack,
 } from "solid-livekit-components";
 
-import { Track } from "livekit-client";
+import { RemoteTrackPublication, Track } from "livekit-client";
 import { cva } from "styled-system/css";
 import { styled } from "styled-system/jsx";
 
@@ -52,6 +52,17 @@ export function ParticipantTile(props: TileProps) {
 
   const isScreenShare = () => track().source === Track.Source.ScreenShare;
   const isRemoteScreenShareMuted = () => !isScreenEnabled();
+
+  createEffect(() => {
+    const pub = track().publication;
+    if (
+      pub instanceof RemoteTrackPublication &&
+      (isScreenShare() || isVideo()) &&
+      !pub.isSubscribed
+    ) {
+      pub.setSubscribed(true);
+    }
+  });
 
   const isScreenShareAudioUserMuted = () =>
     !user().user!.self && state.voice.getScreenShareMuted(user().user!.id)
