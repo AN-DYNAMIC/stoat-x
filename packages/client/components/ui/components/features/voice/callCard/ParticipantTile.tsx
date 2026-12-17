@@ -2,8 +2,6 @@ import { createSignal, Show } from "solid-js";
 import {
   TrackReference,
   useEnsureParticipant,
-  useIsMuted,
-  useIsSpeaking,
   useTrackRefContext,
   VideoTrack,
 } from "solid-livekit-components";
@@ -14,7 +12,7 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { useUser } from "@revolt/markdown/users";
-import { useVoice } from "@revolt/rtc";
+import { useParticipantFlags, useVoice } from "@revolt/rtc";
 import { useState } from "@revolt/state";
 import { Avatar } from "@revolt/ui/components/design";
 import { Row } from "@revolt/ui/components/layout";
@@ -44,31 +42,21 @@ export function ParticipantTile(props: TileProps) {
     width: number;
   }>({ height: 0, width: 0 });
 
-  const getTrackRef = (source: Track.Source) => () => ({
-    participant: participant(),
-    source,
-  });
+  const {
+    isMicMuted: isMuted,
+    isCamEnabled: isVideo,
+    isScreenEnabled,
+    isScreenAudioMuted,
+    isSpeaking,
+  } = useParticipantFlags(participant);
 
-  const isMuted = useIsMuted(getTrackRef(Track.Source.Microphone));
-
-  const isScreenShareAudioMuted = useIsMuted(
-    getTrackRef(Track.Source.ScreenShareAudio),
-  );
-
-  const isRemoteScreenShareMuted = useIsMuted(
-    getTrackRef(Track.Source.ScreenShare),
-  );
+  const isScreenShare = () => track().source === Track.Source.ScreenShare;
+  const isRemoteScreenShareMuted = () => !isScreenEnabled();
 
   const isScreenShareAudioUserMuted = () =>
     !user().user!.self && state.voice.getScreenShareMuted(user().user!.id)
       ? "by-user"
-      : isScreenShareAudioMuted() || false;
-
-  const isVideoMuted = useIsMuted(getTrackRef(Track.Source.Camera));
-
-  const isVideo = () => !isVideoMuted();
-  const isScreenShare = () => track().source === Track.Source.ScreenShare;
-  const isSpeaking = useIsSpeaking(participant);
+      : isScreenAudioMuted() || false;
 
   const getHeight = () => {
     if (!props.focus || videoDims().height == 0) return {};

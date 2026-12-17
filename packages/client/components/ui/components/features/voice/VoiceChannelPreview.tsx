@@ -2,8 +2,6 @@ import { ErrorBoundary, For, Show, splitProps } from "solid-js";
 import {
   TrackLoop,
   useEnsureParticipant,
-  useIsMuted,
-  useIsSpeaking,
   useTracks,
 } from "solid-livekit-components";
 
@@ -14,7 +12,7 @@ import { styled } from "styled-system/jsx";
 
 import { UserContextMenu } from "@revolt/app";
 import { useUser } from "@revolt/markdown/users";
-import { InRoom, useVoice } from "@revolt/rtc";
+import { InRoom, useParticipantFlags, useVoice } from "@revolt/rtc";
 
 import { Avatar, Ripple, typography } from "../../design";
 import { Row } from "../../layout";
@@ -76,37 +74,12 @@ function VariantPreview(props: { channel: Channel }) {
  */
 function ParticipantLive() {
   const participant = useEnsureParticipant();
-
-  const isMuted = useIsMuted(() => ({
-    participant: participant(),
-    source: Track.Source.Microphone,
-  }));
-
-  const isCamMuted = useIsMuted(() => ({
-    participant: participant(),
-    source: Track.Source.Camera,
-  }));
-
-  const isScreenMuted = useIsMuted(() => ({
-    participant: participant(),
-    source: Track.Source.ScreenShare,
-  }));
-
-  const isSpeaking = useIsSpeaking(participant);
-
-  const hasCamera = () =>
-    Boolean(
-      participant().isCameraEnabled ||
-        (participant().getTrackPublication(Track.Source.Camera) &&
-          !isCamMuted()),
-    );
-
-  const hasScreenshare = () =>
-    Boolean(
-      participant().isScreenShareEnabled ||
-        (participant().getTrackPublication(Track.Source.ScreenShare) &&
-          !isScreenMuted()),
-    );
+  const {
+    isMicMuted: isMuted,
+    isCamEnabled: hasCamera,
+    isScreenEnabled: hasScreenshare,
+    isSpeaking,
+  } = useParticipantFlags(participant);
 
   return (
     <CommonUser

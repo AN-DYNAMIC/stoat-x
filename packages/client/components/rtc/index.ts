@@ -9,6 +9,7 @@ export {
 
 export { InRoom } from "./components/InRoom";
 export { RoomAudioManager } from "./components/RoomAudioManager";
+export { useParticipantFlags } from "./participantHooks";
 export {
   type NativeVoiceKeys,
   type NativeVoiceKeyStatus,
