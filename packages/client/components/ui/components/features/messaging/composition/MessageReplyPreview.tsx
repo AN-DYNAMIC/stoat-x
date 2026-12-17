@@ -1,0 +1,140 @@
+import { Match, Show, Switch } from "solid-js";
+
+import { Trans } from "@lingui/solid/macro";
+import type { Message } from "@stoat/lib";
+import { styled } from "styled-system/jsx";
+
+import { Row } from "@revolt/ui/components/layout";
+import { Symbol } from "@revolt/ui/components/utils/Symbol";
+
+import { MessageReply } from "../elements";
+
+interface Props {
+  /**
+   * Message to display
+   */
+  message?: Message;
+
+  /**
+   * Whether we are mentioning this message
+   */
+  mention: boolean;
+
+  /**
+   * Whether this is our own message and we should hide mention option
+   */
+  self: boolean;
+
+  /**
+   * Toggle the mention
+   */
+  toggle: () => void;
+
+  /**
+   * Dismiss the mention
+   */
+  dismiss: () => void;
+}
+
+/**
+ * Left side "replying to" text
+ */
+const ReplyTo = styled("span", {
+  base: {
+    flexShrink: 0,
+  },
+});
+
+/**
+ * Mention toggle
+ */
+const MentionToggle = styled("a", {
+  base: {
+    display: "flex",
+    flexShrink: 0,
+    alignItems: "center",
+    flexDirection: "row",
+    textTransform: "uppercase",
+    fontWeight: "600",
+    fontSize: "11px",
+    letterSpacing: "0.02em",
+    gap: "4px",
+    cursor: "pointer",
+    color: "#949cf7",
+  },
+  variants: {
+    mention: {
+      false: {
+        color: "#949ba4",
+      },
+    },
+  },
+});
+
+/**
+ * Dismiss reply button
+ */
+const Dismiss = styled("a", {
+  base: {
+    display: "grid",
+    placeItems: "center",
+    cursor: "pointer",
+    color: "#949ba4",
+    _hover: {
+      color: "#f2f3f5",
+    },
+  },
+});
+
+/**
+ * Preview container
+ */
+const Base = styled(Row, {
+  base: {
+    fontSize: "13px",
+    userSelect: "none",
+
+    marginBlockEnd: "4px",
+    padding: "8px 14px",
+    borderRadius: "8px",
+    border: "1px solid #1e1f22",
+
+    background: "#0d0e11",
+    color: "#dbdee1",
+
+    "& a:hover": {
+      filter: "brightness(1.15)",
+    },
+  },
+});
+
+/**
+ * Preview of message reply
+ */
+export function MessageReplyPreview(props: Props) {
+  return (
+    <Base gap="md" align>
+      <ReplyTo>
+        <Trans>Replying to</Trans>
+      </ReplyTo>
+      <MessageReply message={props.message} noDecorations preview />
+      <Row gap="lg" align>
+        <Show when={!props.self}>
+          <MentionToggle mention={props.mention} onClick={props.toggle}>
+            <Symbol size={16}>alternate_email</Symbol>
+            <Switch fallback={<Trans>Off</Trans>}>
+              <Match when={props.mention}>
+                <Trans>On</Trans>
+              </Match>
+            </Switch>
+          </MentionToggle>
+        </Show>
+        <Dismiss onClick={props.dismiss}>
+          <Symbol size={16} fill>
+            cancel
+          </Symbol>
+        </Dismiss>
+      </Row>
+    </Base>
+  );
+}

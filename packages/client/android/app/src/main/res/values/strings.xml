@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">STOAT-X</string>
+    <string name="title_activity_main">STOAT-X</string>
+    <string name="package_name">com.hina.app</string>
+    <string name="custom_url_scheme">com.hina.app</string>
+</resources>
