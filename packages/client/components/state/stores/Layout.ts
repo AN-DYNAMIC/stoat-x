@@ -116,12 +116,21 @@ export class Layout extends AbstractStore<"layout", TypeLayout> {
     return layout;
   }
 
+  private stripBase(path: string) {
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/+$/, "");
+    let clean = path || "/";
+    while (base && (clean === base || clean.startsWith(`${base}/`))) {
+      clean = clean.slice(base.length) || "/";
+    }
+    return clean.startsWith("/") ? clean : `/${clean}`;
+  }
+
   /**
    * Get the last active path in the app
    */
   getLastActivePath() {
     const section = this.get().activeInterface;
-    return this.get().activePath[section] ?? "/";
+    return this.stripBase(this.get().activePath[section] ?? "/");
   }
 
   /**
@@ -142,19 +151,20 @@ export class Layout extends AbstractStore<"layout", TypeLayout> {
    * Set the last active path in the app
    */
   setLastActivePath(pathname: string) {
+    const normalized = this.stripBase(pathname);
     if (
-      pathname.startsWith("/settings") ||
-      pathname.startsWith("/invite") ||
-      pathname.startsWith("/login")
+      normalized.startsWith("/settings") ||
+      normalized.startsWith("/invite") ||
+      normalized.startsWith("/login")
     )
       return;
 
-    const params = paramsFromPathname(pathname);
-    const section = pathname.startsWith("/discover")
+    const params = paramsFromPathname(normalized);
+    const section = normalized.startsWith("/discover")
       ? "discover"
       : (params.serverId ?? "home");
     this.set("activeInterface", section);
-    this.set("activePath", section, Instance.relPath(pathname));
+    this.set("activePath", section, Instance.relPath(normalized));
   }
 
   /**

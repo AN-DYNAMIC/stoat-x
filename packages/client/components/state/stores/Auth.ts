@@ -234,18 +234,32 @@ export class Auth extends AbstractStore<"auth", TypeAuth> {
   }
 
   /**
+   * Strip Vite BASE_URL prefix so @solidjs/router never double-prefixes it
+   */
+  private stripBase(path: string) {
+    const base = (import.meta.env.BASE_URL ?? "/").replace(/\/+$/, "");
+    let clean = path || "/";
+    while (base && (clean === base || clean.startsWith(`${base}/`))) {
+      clean = clean.slice(base.length) || "/";
+    }
+    return clean.startsWith("/") ? clean : `/${clean}`;
+  }
+
+  /**
    * Set login redirect path
    */
   setNextPath(path: string) {
-    this.set("nextPath", path === "/" || path === "/app" ? undefined : path);
+    const clean = this.stripBase(path);
+    this.set("nextPath", clean === "/" || clean === "/app" ? undefined : clean);
   }
 
   /**
    * Pop login redirect path; falls back to last active
    */
   popNextPath() {
-    const path = this.get().nextPath;
-    if (path) this.set("nextPath", undefined);
-    return path ?? this.state.layout.getLastActivePath();
+    const raw = this.get().nextPath;
+    if (raw) this.set("nextPath", undefined);
+    const path = raw ? this.stripBase(raw) : this.state.layout.getLastActivePath();
+    return this.stripBase(path);
   }
 }
