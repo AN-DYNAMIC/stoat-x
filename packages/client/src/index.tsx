@@ -153,6 +153,7 @@ function MountContext(props: { children?: JSX.Element }) {
 const routes = () => (
   <Route component={MountContext}>
     <Route path="/login" component={AuthPage as never}>
+      <Route path="/" component={FlowLogin} />
       <Route path="/delete/:token" component={FlowDeleteAccount} />
       <Route path="/check" component={FlowCheck} />
       <Route path="/create" component={FlowCreate} />

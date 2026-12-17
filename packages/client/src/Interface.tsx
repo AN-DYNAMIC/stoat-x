@@ -126,8 +126,8 @@ const Interface = (props: { children: JSX.Element }) => {
   createEffect(() => {
     if (!isLoggedIn()) {
       const base = (import.meta.env.BASE_URL ?? "/").replace(/\/+$/, "");
-      const loginPath = `${base}/login`;
-      if (window.location.pathname !== loginPath) {
+      const loginPath = `${base}/login/auth`;
+      if (!window.location.pathname.startsWith(`${base}/login`)) {
         window.location.replace(loginPath);
       }
     }
