@@ -52,7 +52,14 @@ function startStaticServer() {
       fs.createReadStream(filePath).pipe(res);
     });
 
-    server.listen(0, "127.0.0.1", () => {
+    server.on("error", () => {
+      server.listen(0, "127.0.0.1", () => {
+        const { port } = server.address();
+        resolve(`http://127.0.0.1:${port}/`);
+      });
+    });
+
+    server.listen(47832, "127.0.0.1", () => {
       const { port } = server.address();
       resolve(`http://127.0.0.1:${port}/`);
     });

@@ -23,6 +23,7 @@ import {
   paramsFromPathname,
   useBeforeLeave,
   useLocation,
+  useNavigate,
 } from "@revolt/routing";
 import { useState } from "@revolt/state";
 import { LAYOUT_SECTIONS } from "@revolt/state/stores/Layout";
@@ -123,13 +124,20 @@ const Interface = (props: { children: JSX.Element }) => {
     state.setAppDrawer((sDrawer = undefined));
   });
 
+  const navigate = useNavigate();
+  createEffect(() => {
+    if (!isLoggedIn()) {
+      queueMicrotask(() => navigate("/login", { replace: true }));
+    }
+  });
+
   return (
     <MessageCache client={client()}>
       <AppRoot ref={rootRef} class="app_root">
         <Titlebar />
         <Switch fallback={<LoadingScreen />}>
           <Match when={!isLoggedIn()}>
-            <Navigate href="/login" />
+            <LoadingScreen />
           </Match>
           <Match when={lifecycle.loadedOnce()}>
             <Keybind
